@@ -268,7 +268,7 @@ void main() {
 						vec2(CLOUD_RAIN_ALTITUDE, CLOUD_RAIN_ALTITUDE + CLOUD_RAIN_THICKNESS),
 						wetness
 					);
-					float cloudWind = frameTimeCounter * 0.0005;
+					float cloudWind = frameTimeCounter * 0.0005 * CLOUD_SPEED;
 					vec3 cloudWindDirection = vec3(-cloudWind, 0.0, cloudWind * 0.2);
 					vec2 cloudShadowCoord = (worldPos.xz - cameraPosition.xz) / CLOUD_SHADOW_RANGE + 0.5;
 					float cloudShadow = CloudShadowTex(cloudShadowCoord, cloudAltitude, cloudWindDirection);
