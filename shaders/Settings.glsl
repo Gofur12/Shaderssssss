@@ -30,6 +30,32 @@ const ivec2 skyCaptureRes = ivec2(255, 256);
 // Overlay langit (deferred1 -> deferred2 -> deferred5) berisi awan horizon prosedural Yugure dan aurora.
 #define SKY_OVERLAY
 
+// NUBIS volumetric cumulus (Iris path; independent custom 3D samplers).
+// High vertical depth preserves the towering cumulus silhouette from the reference.
+// Keep quality below 1.0 because the raymarch runs in the temporal half-resolution overlay.
+#define CLOUD_QUALITY 0.75
+#define CLOUD_CLEAR_ALTITUDE 1200.0
+#define CLOUD_CLEAR_THICKNESS 2200.0
+#define CLOUD_RAIN_ALTITUDE 900.0
+#define CLOUD_RAIN_THICKNESS 2400.0
+#define CLOUD_CLEAR_COVERY 0.28
+#define CLOUD_RAIN_COVERY 0.96
+#define CLOUD_CLEAR_DENSITY 1.0
+#define CLOUD_RAIN_DENSITY 1.0
+#define CLOUD_CLEAR_SUNLIGHTING 1.0
+#define CLOUD_RAIN_SUNLIGHTING 0.4
+#define CLOUD_CLEAR_SKYLIGHTING 1.0
+#define CLOUD_RAIN_SKYLIGHTING 0.8
+#define CLOUD_CLEAR_SCALE 1.0
+#define CLOUD_RAIN_SCALE 1.0
+#define CLOUD_BASE_NOISE_SCALE 0.0007
+#define CLOUD_DETAILED_NOISE_SCALE 0.007
+#define CLOUD_DETAILED_NOISE_STRENGTH 1.0
+#define CLOUD_BOTTOM_BRIGHTNESS 0.15
+#define CLOUD_OUTSCATTER_FACTOR 1.3
+#define CLOUD_COVERAGE_NOISE_OFFSET 0.68
+#define CLOUD_FADE
+
 // Renderer awan horizon Yugure berada di shaders/program/Deferred1.glsl.
 
 
