@@ -78,10 +78,6 @@ vec4 CalculateSpecularReflections(/*inout vec3 color, */in vec3 normal, in vec3 
 			float NdotU = saturate((dot(normal, gbufferModelView[1].xyz) + 0.7) * 2.0) * 0.75 + 0.25;
 			//float tileSize = floor(min(viewWidth * rcp(3.0), viewHeight * 0.5)) * 0.25;
 			vec4 skyboxData = textureBicubic(colortex5, ProjectSky(rayDirWorld) + vec2(0.0, skyCaptureRes.y * screenPixelSize.y));
-			#else
-			const float cloudReflT = 1.0;
-			#endif
-
 			vec3 sunmoon = RenderMoonReflection(rayDirWorld, worldSunVector);
 			if (material.isRough) {
 				sunmoon += RenderSunReflection(rayDirWorld, worldSunVector);
@@ -101,10 +97,6 @@ vec4 CalculateSpecularReflections(/*inout vec3 color, */in vec3 normal, in vec3 
 			float NdotU = saturate((dot(normal, gbufferModelView[1].xyz) + 0.7) * 2.0) * 0.75 + 0.25;
 			//float tileSize = floor(min(viewWidth * rcp(3.0), viewHeight * 0.5)) * 0.25;
 			vec4 skyboxData = textureBicubic(colortex5, ProjectSky(rayDirWorld) + vec2(0.0, skyCaptureRes.y * screenPixelSize.y));
-			#else
-			const float cloudReflT = 1.0;
-			#endif
-
 			// vec3 sunmoon = RenderMoonReflection(rayDirWorld, worldSunVector);
 			// if (material.isRough) {
 			// 	sunmoon += RenderSunReflection(rayDirWorld, worldSunVector);
@@ -115,7 +107,7 @@ vec4 CalculateSpecularReflections(/*inout vec3 color, */in vec3 normal, in vec3 
 			// skyboxData.rgb += sunmoon * skyboxData.a * AtmosphereAbsorption(rayDirWorld, AtmosphereExtent);
 			reflection = skyboxData.rgb * skylight * NdotU;
 			#if defined WATER_SKY_DETAILS
-				reflection += SkyReflectionDetails(rayDirWorld) * skylight * cloudReflT * sqr(oneMinus(material.roughness));
+				reflection += SkyReflectionDetails(rayDirWorld) * skylight sqr(oneMinus(material.roughness));
 			#endif
 		}
 	#endif
