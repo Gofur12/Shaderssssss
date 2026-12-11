@@ -71,10 +71,6 @@ vec3 RenderSkybox(in vec3 worldDir) {
 	#ifdef SUNRISE_LOOK
 		skyShown = SunriseSky(skyShown, worldDir);
 	#endif
-	// Keep the graded sky capture identical to the visible horizon-cloud field.
-	vec4 clouds = RenderYugureHorizonClouds(worldDir);
-	skyShown = skyShown * (1.0 - clouds.a) + clouds.rgb;
-
 	vec3 skyboxData = skyShown;
 
 	vec3 sunmoon = RenderSun(worldDir, worldSunVector);
