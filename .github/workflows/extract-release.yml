@@ -1,0 +1,58 @@
+name: Extract Shader Release ZIP
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download and verify Release asset
+        shell: bash
+        run: |
+          set -euo pipefail
+          URL="https://github.com/Gofur12/Shaderssssss/releases/download/Shaders/Yugure_Nebula_Realism_Custom_Horizon_Clouds_v1.zip"
+          ZIP="/tmp/yugure-shader.zip"
+          EXPECTED_SHA256="086c0a6a244a1560911fb462596b00e71724bb6ede094a1a6d556fee62aacaba"
+
+          curl --fail --location --retry 3 "$URL" --output "$ZIP"
+          echo "$EXPECTED_SHA256  $ZIP" | sha256sum --check -
+
+      - name: Extract shader files into repository root
+        shell: bash
+        run: |
+          set -euo pipefail
+          STAGE="$(mktemp -d)"
+          unzip -q /tmp/yugure-shader.zip -d "$STAGE"
+
+          # If the ZIP has one wrapper folder, use its contents as the source root.
+          mapfile -t TOP_LEVEL < <(find "$STAGE" -mindepth 1 -maxdepth 1 -print)
+          if [ "${#TOP_LEVEL[@]}" -eq 1 ] && [ -d "${TOP_LEVEL[0]}" ]; then
+            SOURCE="${TOP_LEVEL[0]}"
+          else
+            SOURCE="$STAGE"
+          fi
+
+          # Do not overwrite repository metadata or workflow automation.
+          find "$SOURCE" -mindepth 1 -maxdepth 1 ! -name ".git" ! -name ".github" -exec cp -a {} . \;
+          rm -rf "$STAGE"
+
+      - name: Commit extracted shader files
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No extracted-file changes to commit."
+            exit 0
+          fi
+          git commit -m "Extract Yugure shader release into repository root"
+          git push
