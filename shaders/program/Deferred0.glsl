@@ -46,7 +46,6 @@ uniform vec2 screenSize;
 #include "/lib/Head/Noise.inc"
 
 #include "/lib/Atmosphere/Atmosphere.glsl"
-#include "/lib/Atmosphere/YugureClouds.glsl"
 #ifdef TWILIGHT_SKY
 	#include "/lib/Atmosphere/TwilightSky.glsl"
 #endif
