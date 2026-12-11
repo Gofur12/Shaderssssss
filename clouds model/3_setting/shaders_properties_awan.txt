@@ -1,0 +1,70 @@
+# ============================================================
+# SUMBER : shaders/shaders.properties
+# ISI    : Matikan awan vanilla, aktifkan pass cloud shadow, load tekstur noise 3D, menu & slider awan
+# Potongan kode (bukan file utuh). Nomor baris = baris asli.
+# ============================================================
+
+# ---------- baris 1-1 ----------
+clouds           =off
+
+# ---------- baris 61-62 ----------
+program.deferred4.enabled=CLOUD_SHADOW
+program.deferred5.enabled=CLOUD_SHADOW
+
+# ---------- baris 180-181 ----------
+texture.deferred.colortex4=texture/CloudNoise_128_128_128.bin TEXTURE_3D RGBA8 128 128 128 RGBA UNSIGNED_BYTE
+texture.deferred.colortex6=texture/CloudNoise2_32_32_32.bin TEXTURE_3D RGB8 32 32 32 RGB UNSIGNED_BYTE
+
+# ---------- baris 435-473 ----------
+screen.VOL= PLANAR_CLOUDS   VOLUMETRIC_CLOUDS \
+			[PC]            [VC] \
+			<empty>         <empty> \
+			VFOG            LANDSCATTERING \
+			[VFOG]          [LANDSCATTERING] \
+			VFOG_REFLECTION LANDSCATTERING_REFLECTION \
+			VFOG_REFRACTION LANDSCATTERING_REFRACTION \
+			<empty>         <empty> \
+			INDOOR_FOG      [VOL_MISC]
+
+	screen.PC = PC_COVERAGE PC_NOISE_SCALE PC_ALTITUDE
+
+	screen.VC = CLOUD_QUALITY          CLOUD_DETAILED_NOISE_STRENGTH \
+				<empty>                CLOUD_BASE_NOISE_SCALE \
+				[CLEAR_SETTING]        CLOUD_DETAILED_NOISE_SCALE \
+				[RAIN_SETTING]         CLOUD_COVERAGE_NOISE_OFFSET \
+				<empty>                <empty> \
+				CLOUD_FADE             CLOUD_BOTTOM_BRIGHTNESS \
+				<empty>                CLOUD_OUTSCATTER_FACTOR \
+				CLOUD_SHADOW           <empty> \
+				[CLOUD_SHADOW_SETTING] CLOUD_SPEED
+
+		screen.CLEAR_SETTING =  CLOUD_CLEAR_ALTITUDE \
+								CLOUD_CLEAR_THICKNESS \
+								CLOUD_CLEAR_COVERY \
+								CLOUD_CLEAR_DENSITY \
+								CLOUD_CLEAR_SUNLIGHTING \
+								CLOUD_CLEAR_SKYLIGHTING \
+								CLOUD_CLEAR_SCALE
+
+		screen.RAIN_SETTING=CLOUD_RAIN_ALTITUDE \
+							CLOUD_RAIN_THICKNESS \
+							CLOUD_RAIN_COVERY \
+							CLOUD_RAIN_DENSITY \
+							CLOUD_RAIN_SUNLIGHTING \
+							CLOUD_RAIN_SKYLIGHTING \
+							CLOUD_RAIN_SCALE
+
+		screen.CLOUD_SHADOW_SETTING=CLOUD_SHADOW_FADE CLOUD_SHADOW_RANGE CLOUD_SHADOWTEX_SIZE
+
+# ---------- baris 538-538 ----------
+screen.SHORTCUT=CAVE_MODE <empty> sunPathRotation shadowDistance MANUAL_EXPOSURE EV_VALUE CLOUD_SHADOW
+
+# ---------- baris 558-558 ----------
+screen.DEBUG = DEBUG_COUNTER WHITE_DEBUG_WORLD CLOUD_SPEED FTC_OFFSET DISABLE_NIGHTVISION DISABLE_BLINDNESS_DARKNESS DISABLE_LOCAL_PRECIPITATION SODIUM_TEMPFIX
+
+# ---------- baris 575-579 ----------
+		PC_COVERAGE PC_NOISE_SCALE PC_ALTITUDE \
+		CLOUD_QUALITY CLOUD_SPEED CLOUD_DETAILED_NOISE_STRENGTH CLOUD_BASE_NOISE_SCALE CLOUD_DETAILED_NOISE_SCALE CLOUD_BOTTOM_BRIGHTNESS CLOUD_OUTSCATTER_FACTOR CLOUD_COVERAGE_NOISE_OFFSET \
+		CLOUD_CLEAR_ALTITUDE CLOUD_CLEAR_THICKNESS CLOUD_CLEAR_COVERY CLOUD_CLEAR_DENSITY CLOUD_CLEAR_SUNLIGHTING CLOUD_CLEAR_SKYLIGHTING CLOUD_CLEAR_SCALE \
+		CLOUD_RAIN_ALTITUDE  CLOUD_RAIN_THICKNESS  CLOUD_RAIN_COVERY  CLOUD_RAIN_DENSITY  CLOUD_RAIN_SUNLIGHTING  CLOUD_RAIN_SKYLIGHTING  CLOUD_RAIN_SCALE \
+		CLOUD_SHADOW_RANGE CLOUD_SHADOWTEX_SIZE \
