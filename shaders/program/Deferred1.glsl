@@ -17,6 +17,11 @@ flat in vec3 skyIlluminance;
 
 uniform sampler2D noisetex;
 
+#ifdef IS_IRIS
+	uniform sampler3D cloudBaseNoise;
+	uniform sampler3D cloudDetailNoise;
+#endif
+
 uniform sampler3D colortex4;
 uniform sampler2D colortex5;
 
