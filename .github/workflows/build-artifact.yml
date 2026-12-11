@@ -31,8 +31,19 @@ jobs:
           set -euo pipefail
           test -d shaders
           test -f shaders/shaders.properties
+          test -f shaders/lib/Atmosphere/NubisClouds.glsl
+          test -f shaders/program/Deferred1.glsl
+          test -f shaders/Settings.glsl
           test -f pack.png
-          echo "Shader pack structure OK"
+
+          # Guard the cloud integration points and external 3D noise assets.
+          grep -Fq 'NubisClouds.glsl' shaders/program/Deferred1.glsl
+          grep -Fq 'CLOUD_LIGHTING_STEPS' shaders/Settings.glsl
+          grep -Fq 'CLOUD_LIGHTING_STEPS' shaders/shaders.properties
+          test -f shaders/texture/CloudNoise_128_128_128.bin
+          test -f shaders/texture/CloudNoise2_32_32_32.bin
+
+          echo "Shader structure and NUBIS cloud dependencies OK"
 
       - name: Create distributable ZIP
         id: package
