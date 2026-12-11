@@ -1,13 +1,18 @@
 // Yugure adapter copy of the user-provided NUBIS implementation.
 // The original source under "clouds model/" is intentionally left untouched.
-// This file is not included by a render pass yet: atmosphere-coordinate adaptation
-// and MobileGlues texture fallback must be completed before activation.
+// Isolated compatibility layer. It is not included by a render pass until the
+// atmosphere coordinate model and MobileGlues texture path are validated.
 #ifdef IS_IRIS
 #define NUBIS_PLANET_RADIUS_KM (atmosphere_bottom_radius * 0.001)
 #define atmosphereModel_bottom_radius NUBIS_PLANET_RADIUS_KM
 #define worldShadowVector worldLightVector
 #define colorShadowlight sunIlluminance
 #define colorSkylight skyIlluminance
+
+// Yugure's Common.inc already supplies PI, curve() and saturate().
+float NubisRemapSaturate(float value, float edge0, float edge1) {
+    return saturate((value - edge0) / max(edge1 - edge0, 1e-6));
+}
 
 
 float HenyeyGreenstein(float inCosAngle, float inG){
@@ -27,12 +32,12 @@ vec2 SampleDensity(vec4 cloudPos, vec3 windDirection, bool sampleDetail){
 		vec4 baseNoise = textureLod(cloudBaseNoise, cloudPos.xyz * CLOUD_BASE_NOISE_SCALE + windDirection * 10.0, 0.0);
 
 		float baseDensity = baseNoise.y * 0.4 + baseNoise.z * 0.4 + baseNoise.w * 0.2;
-		baseDensity = remapSaturate(baseNoise.x, baseDensity - 1.0, 1.0);
+		baseDensity = NubisRemapSaturate(baseNoise.x, baseDensity - 1.0, 1.0);
 
 		float shapeCurve = curveTop(saturate(1.0 - cloudPos.w)) * 0.5;
 		shapeCurve += curve(saturate(1.15 - cloudPos.w * 1.43)) * 0.5;
 		baseDensity *= shapeCurve;
-		baseDensity *= fsqrt(saturate(cloudPos.w * 2.5)) * 0.2 + 0.8;
+		baseDensity *= sqrt(saturate(cloudPos.w * 2.5)) * 0.2 + 0.8;
 		baseDensity *= mix(1.0, curveTop(saturate(cloudPos.w * 3.0)), wetness);
 
 	//Coverage
@@ -192,28 +197,23 @@ void NubisCumulus(inout vec3 color, vec3 worldDir, vec2 cloudAltitude, vec3 wind
 			cloudAccum *= fade;
 
 			if(cloudTransmittance < 0.9999){
-				vec3 atmoPoint = camera + rayHitPos * 0.001;
-				vec3 transmittance;
-				vec3 aerialPerspective = GetSkyRadianceToPoint(camera, atmoPoint, worldSunVector, worldMoonVector, transmittance);
-
-				color *= cloudTransmittanceFaded;
-
-				color += aerialPerspective * (1.0 - cloudTransmittanceFaded);
-				color += cloudAccum * transmittance;
+                // Yugure's atmosphere API uses a camera model fixed to its
+                // local planet frame; do not call the source pack's incompatible
+                // five-argument overload here. Preserve the sky color and apply
+                // volumetric extinction until a validated local-frame adapter exists.
+                color *= cloudTransmittanceFaded;
+                color += cloudAccum;
 			}
 		#else
 			if(cloudTransmittance < 0.9999){
 				rayHitPos /= sumTransmit;
 				rayHitPos -= cameraPosition;
 
-				vec3 atmoPoint = camera + rayHitPos * 0.001;
-				vec3 transmittance;
-				vec3 aerialPerspective = GetSkyRadianceToPoint(camera, atmoPoint, worldSunVector, worldMoonVector, transmittance);
-
-				color *= cloudTransmittance;
-
-				color += aerialPerspective * (1.0 - cloudTransmittance);
-				color += cloudAccum * transmittance;
+                // Keep the original sky radiance as background. Aerial
+                // perspective is intentionally deferred until coordinate spaces
+                // are reconciled with Yugure's precomputed atmosphere.
+                color *= cloudTransmittance;
+                color += cloudAccum;
 			}
 		#endif
 }
