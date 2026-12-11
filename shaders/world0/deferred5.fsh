@@ -261,7 +261,7 @@ void main() {
 
 			#ifdef IS_IRIS
 				// Reuse NUBIS base-volume density for world-space cloud shadows.
-				// worldPos is camera-relative here; CloudShadowTex restores cameraPosition.
+				// Convert absolute worldPos back to camera-relative coordinates; CloudShadowTex restores cameraPosition.
 				if (worldLightVector.y > 0.08) {
 					vec2 cloudAltitude = mix(
 						vec2(CLOUD_CLEAR_ALTITUDE, CLOUD_CLEAR_ALTITUDE + CLOUD_CLEAR_THICKNESS),
