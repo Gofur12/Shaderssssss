@@ -232,7 +232,7 @@ void NubisCumulus(inout vec3 color, vec3 worldDir, vec2 cloudAltitude, vec3 wind
 		marchingSteps = max(floor(marchingSteps * CLOUD_QUALITY), 1.0);
 		// Add main raymarch steps for long oblique/horizon segments to reduce density gaps.
 		// The hard cap is 32 primary density samples; each occupied step also
-		// evaluates the five-sample light march in CloudLighting().
+		// evaluates the configurable CLOUD_LIGHTING_STEPS light march in CloudLighting().
 		float segmentDistance = length(marchingEnd - marchingStart);
 		float distanceSteps = ceil(segmentDistance / 1500.0);
 		marchingSteps = min(max(marchingSteps, distanceSteps), 32.0);
