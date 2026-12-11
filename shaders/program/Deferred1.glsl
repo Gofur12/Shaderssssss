@@ -85,7 +85,7 @@ float PlanarCloudNoise(vec2 p) {
 // It adds broken cirrus-like structure without replacing volumetric cumulus.
 void PlanarCloudLayer(inout vec4 overlay, vec3 worldDir) {
 	if (worldDir.y <= 0.015) return;
-	float altitude = mix(5600.0, 4700.0, wetness);
+	float altitude = mix(PLANAR_CLOUD_ALTITUDE, PLANAR_CLOUD_RAIN_ALTITUDE, wetness);
 	float rayDistance = (altitude - cameraPosition.y) / worldDir.y;
 	if (rayDistance <= 0.0 || rayDistance > 180000.0) return;
 
@@ -97,7 +97,7 @@ void PlanarCloudLayer(inout vec4 overlay, vec3 worldDir) {
 	float shape = broad * 0.78 + detail * 0.22;
 	float coverage = mix(0.72, 0.48, wetness);
 	float cloudAlpha = smoothstep(coverage, coverage + 0.16, shape);
-	cloudAlpha *= smoothstep(0.015, 0.12, worldDir.y) * 0.22;
+	cloudAlpha *= smoothstep(0.015, 0.12, worldDir.y) * PLANAR_CLOUD_OPACITY;
 	if (cloudAlpha <= 1e-4) return;
 
 	vec3 illumination = sunIlluminance * 0.72 + moonIlluminance * 0.48 + skyIlluminance * 0.18;
