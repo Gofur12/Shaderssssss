@@ -111,7 +111,7 @@ vec3 CloudLighting(vec3 marchingPos, vec2 cloudAltitude, float planetRadius, flo
 
 	//Ambient Scattering
 		float ambientScattering = 1.0 - cloudDensity.x;
-		ambientScattering *= fsqrt(cloudPos.w);
+		ambientScattering *= sqrt(cloudPos.w);
 
 		cloudColor += colorSkylight * (ambientScattering * lightingStrength.y * 0.35);
 
@@ -141,7 +141,7 @@ void NubisCumulus(inout vec3 color, vec3 worldDir, vec2 cloudAltitude, vec3 wind
 		marchingStart = marchingStart * (1.0 - inCloud) + cameraPosition;
 		marchingEnd = mix(marchingEnd, iInner * worldDir, inCloud) + cameraPosition;
 
-		float marchingSteps = 20.0 - saturate(fsqrt(abs(worldDir.y)) * 1.4 - 0.4) * 8.0;
+		float marchingSteps = 20.0 - saturate(sqrt(abs(worldDir.y)) * 1.4 - 0.4) * 8.0;
 		marchingSteps = floor(marchingSteps * CLOUD_QUALITY);
 
 		float marchingStepSize = 1.0 / marchingSteps;
