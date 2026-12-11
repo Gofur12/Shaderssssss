@@ -1,0 +1,58 @@
+name: Build Shader ZIP Artifact
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "shaders/**"
+      - "pack.png"
+      - ".github/workflows/build-artifact.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: shader-zip-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  package:
+    name: Package shader ZIP
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate shader pack structure
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -d shaders
+          test -f shaders/shaders.properties
+          test -f pack.png
+          echo "Shader pack structure OK"
+
+      - name: Create distributable ZIP
+        id: package
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          ZIP_NAME="Yugure-Shader-${GITHUB_SHA::7}.zip"
+          zip -qr "dist/$ZIP_NAME" shaders pack.png
+          unzip -t "dist/$ZIP_NAME"
+          echo "zip_name=$ZIP_NAME" >> "$GITHUB_OUTPUT"
+          sha256sum "dist/$ZIP_NAME" | tee "dist/$ZIP_NAME.sha256"
+
+      - name: Upload ZIP artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Yugure-Shader-ZIP
+          path: |
+            dist/*.zip
+            dist/*.sha256
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 30
