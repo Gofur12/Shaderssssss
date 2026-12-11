@@ -30,6 +30,19 @@ float YugureFbm(vec2 p) {
     return v;
 }
 
+ // Lower-frequency domain warp does not need the finest octave.
+float YugureFbmWarp(vec2 p) {
+    float v = 0.0;
+    float a = 0.5;
+    mat2 rot = mat2(1.62, 1.18, -1.18, 1.62);
+    for (int i = 0; i < 3; ++i) {
+        v += YugureNoise(p) * a;
+        p = rot * p;
+        a *= 0.5;
+    }
+    return v;
+}
+
 vec4 RenderYugureHorizonClouds(vec3 worldDir) {
     vec3 dir = normalize(worldDir);
     float elevation = asin(clamp(dir.y, -1.0, 1.0));
@@ -45,8 +58,8 @@ vec4 RenderYugureHorizonClouds(vec3 worldDir) {
     p += vec2(wind, wind * 0.08);
 
     // Domain warp memecah tepian menjadi gumpalan besar, bukan noise datar.
-    vec2 warp = vec2(YugureFbm(p * 0.66 + 8.1),
-                     YugureFbm(p * 0.66 + 31.7));
+    vec2 warp = vec2(YugureFbmWarp(p * 0.66 + 8.1),
+                     YugureFbmWarp(p * 0.66 + 31.7));
     vec2 q = p + (warp - 0.5) * vec2(3.1, 1.9);
 
     float body = YugureFbm(q * vec2(0.92, 0.78));
