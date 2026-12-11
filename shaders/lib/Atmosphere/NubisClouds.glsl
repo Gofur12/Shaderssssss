@@ -229,7 +229,10 @@ void NubisCumulus(inout vec3 color, vec3 worldDir, vec2 cloudAltitude, vec3 wind
 									 mix(CLOUD_CLEAR_SKYLIGHTING, CLOUD_RAIN_SKYLIGHTING, wetness));
 		float cloudScale = 			 mix(CLOUD_CLEAR_SCALE,       CLOUD_RAIN_SCALE,       wetness);
 		float cloudDensityMul = 	 mix(CLOUD_CLEAR_DENSITY,     CLOUD_RAIN_DENSITY,     wetness);
-		cloudDensityMul *= (cloudAltitude.y - cloudAltitude.x) * marchingStepSize;
+		// Integrate extinction over the actual ray segment per sample.
+		// For vertical views this is approximately layerThickness / steps;
+		// oblique and near-horizon rays travel farther through the same cloud.
+		cloudDensityMul *= marchingLength;
 
 		float VdotL = dot(worldDir, worldShadowVector);
 
