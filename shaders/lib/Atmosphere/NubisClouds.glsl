@@ -8,6 +8,20 @@
 #ifndef CLOUD_QUALITY
 #define CLOUD_QUALITY 1.0
 #endif
+// Cloud layer bounds in world-space metres. Taller clear-weather layer
+// encourages the requested cumulus towers; rain uses a deeper overcast layer.
+#ifndef CLOUD_CLEAR_ALTITUDE
+#define CLOUD_CLEAR_ALTITUDE 1200.0
+#endif
+#ifndef CLOUD_CLEAR_THICKNESS
+#define CLOUD_CLEAR_THICKNESS 1800.0
+#endif
+#ifndef CLOUD_RAIN_ALTITUDE
+#define CLOUD_RAIN_ALTITUDE 900.0
+#endif
+#ifndef CLOUD_RAIN_THICKNESS
+#define CLOUD_RAIN_THICKNESS 2200.0
+#endif
 #ifndef CLOUD_CLEAR_COVERY
 #define CLOUD_CLEAR_COVERY 0.28
 #endif
