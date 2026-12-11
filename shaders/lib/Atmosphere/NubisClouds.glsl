@@ -291,8 +291,13 @@ void NubisCumulus(inout vec3 color, vec3 worldDir, vec2 cloudAltitude, vec3 wind
 			}
 		#else
 			if(cloudTransmittance < 0.9999){
-				rayHitPos /= sumTransmit;
-				rayHitPos -= cameraPosition;
+                // This fallback currently does not consume rayHitPos, but keep
+                // its weighted-position calculation safe if aerial perspective
+                // is restored later or every density sample is rejected.
+                if (sumTransmit > 1e-6) {
+                    rayHitPos /= sumTransmit;
+                    rayHitPos -= cameraPosition;
+                }
 
                 // Keep the original sky radiance as background. Aerial
                 // perspective is intentionally deferred until coordinate spaces
