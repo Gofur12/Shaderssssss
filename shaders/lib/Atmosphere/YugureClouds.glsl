@@ -31,45 +31,59 @@ float YugureFbm(vec2 p) {
 }
 
 vec4 RenderYugureHorizonClouds(vec3 worldDir) {
-    float elevation = asin(clamp(normalize(worldDir).y, -1.0, 1.0));
-    // Hanya pita langit dekat ufuk; tidak ada awan overhead.
-    float horizonBand = smoothstep(-0.018, 0.025, elevation)
-                      * (1.0 - smoothstep(0.245, 0.355, elevation));
+    vec3 dir = normalize(worldDir);
+    float elevation = asin(clamp(dir.y, -1.0, 1.0));
+
+    // Cloud bank: dasar dekat garis horizon, menara membulat naik ke langit.
+    float horizonBand = smoothstep(-0.020, 0.018, elevation)
+                      * (1.0 - smoothstep(0.255, 0.365, elevation));
     if (horizonBand < 0.001) return vec4(0.0);
 
-    float azimuth = atan(worldDir.z, worldDir.x);
-    vec2 p = vec2(azimuth * 4.8, elevation * 10.5);
-    float wind = frameTimeCounter * mix(0.00035, 0.00075, wetness);
-    p += vec2(wind, wind * 0.10);
+    float azimuth = atan(dir.z, dir.x);
+    vec2 p = vec2(azimuth * 5.4, elevation * 12.0);
+    float wind = frameTimeCounter * mix(0.00030, 0.00068, wetness);
+    p += vec2(wind, wind * 0.08);
 
-    // Domain warp membentuk tepi cumulus yang tidak berulang dan bertumpuk.
-    vec2 warp = vec2(YugureFbm(p * 0.72 + 8.1), YugureFbm(p * 0.72 + 31.7));
-    vec2 q = p + (warp - 0.5) * vec2(2.8, 1.7);
-    float broad = YugureFbm(q * vec2(1.0, 0.82));
-    float detail = YugureFbm(q * vec2(2.7, 2.15) + 13.4);
-    float wisps = YugureFbm(q * vec2(5.2, 3.6) - 7.2);
+    // Domain warp memecah tepian menjadi gumpalan besar, bukan noise datar.
+    vec2 warp = vec2(YugureFbm(p * 0.66 + 8.1),
+                     YugureFbm(p * 0.66 + 31.7));
+    vec2 q = p + (warp - 0.5) * vec2(3.1, 1.9);
 
-    // Menara cumulus lebih tinggi di beberapa area, dasar awan tetap menyatu di ufuk.
-    float vertical = smoothstep(-0.035, 0.045, elevation)
-                   * (1.0 - smoothstep(0.16, 0.315, elevation));
-    float cloudShape = broad * 0.68 + detail * 0.24 + wisps * 0.08;
-    float weatherCoverage = mix(0.67, 0.49, wetness);
-    float density = smoothstep(weatherCoverage, weatherCoverage + 0.105, cloudShape);
+    float body = YugureFbm(q * vec2(0.92, 0.78));
+    float billows = YugureFbm(q * vec2(2.15, 1.75) + 13.4);
+    float fine = YugureFbm(q * vec2(4.6, 3.2) - 7.2);
+
+    // Puncak-puncak bulat pada badan awan memberi siluet cumulus bertingkat.
+    float roundedTops = 1.0 - abs(billows * 2.0 - 1.0);
+    float cloudShape = body * 0.58 + roundedTops * 0.29 + fine * 0.13;
+    float coverage = mix(0.535, 0.485, wetness);
+    float density = smoothstep(coverage, coverage + 0.135, cloudShape);
+
+    // Dasar relatif rata, sedangkan menara awan pecah naik secara organik.
+    float baseMask = smoothstep(-0.028, 0.038, elevation);
+    float towerMask = 1.0 - smoothstep(0.155, 0.325, elevation);
+    float vertical = baseMask * towerMask;
     density *= vertical * horizonBand;
-    density = clamp(density * mix(0.82, 1.12, wetness), 0.0, 0.96);
+    density = clamp(density * mix(0.88, 1.12, wetness), 0.0, 0.97);
     if (density < 0.002) return vec4(0.0);
 
-    // Bentuk volume visual: highlight puncak, bayangan biru di dasar awan.
-    float underside = 1.0 - smoothstep(0.015, 0.19, elevation);
-    float sunFacing = max(dot(normalize(worldDir), normalize(worldSunVector)), 0.0);
-    float warmLight = pow(max(dot(normalize(worldSunVector), vec3(0.0, 0.35, 1.0)), 0.0), 1.5);
-    vec3 cloudTop = mix(vec3(0.79, 0.87, 0.96), vec3(1.0, 0.91, 0.78), warmLight * 0.72);
-    vec3 cloudShade = mix(vec3(0.35, 0.49, 0.66), vec3(0.57, 0.62, 0.69), wetness * 0.45);
-    float rim = smoothstep(0.48, 0.78, detail) * (1.0 - underside) * sunFacing;
-    vec3 cloudColor = mix(cloudTop, cloudShade, underside * 0.72);
-    cloudColor += vec3(0.16, 0.19, 0.23) * rim;
-    cloudColor *= mix(0.90, 1.04, clamp(skyIlluminance.r, 0.0, 1.0));
+    // Pewarnaan volume palsu: dasar biru-abu, puncak terang, rim kena matahari.
+    float underside = 1.0 - smoothstep(0.025, 0.205, elevation);
+    float sunFacing = max(dot(dir, normalize(worldSunVector)), 0.0);
+    float warmLight = pow(max(normalize(worldSunVector).y, 0.0), 1.35);
+    vec3 cloudTop = mix(vec3(0.78, 0.87, 0.97),
+                        vec3(1.0, 0.89, 0.75), warmLight * 0.78);
+    vec3 cloudShade = mix(vec3(0.30, 0.43, 0.61),
+                          vec3(0.53, 0.59, 0.68), wetness * 0.42);
+    float rim = smoothstep(0.56, 0.82, billows)
+              * (1.0 - underside) * sunFacing;
+    float lobeShade = smoothstep(0.28, 0.78, roundedTops);
+    vec3 cloudColor = mix(cloudShade, cloudTop,
+                          clamp((1.0 - underside) * 0.72 + lobeShade * 0.22, 0.0, 1.0));
+    cloudColor += vec3(0.15, 0.18, 0.22) * rim;
+    cloudColor *= mix(0.88, 1.05, clamp(skyIlluminance.r, 0.0, 1.0));
 
-    float alpha = density * mix(0.90, 0.98, wetness);
+    float alpha = density * mix(0.91, 0.98, wetness);
+    // Premultiplied alpha: cocok untuk overlay dan sky-capture/reflection.
     return vec4(cloudColor * alpha, alpha);
 }
