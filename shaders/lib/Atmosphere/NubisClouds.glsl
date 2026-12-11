@@ -9,6 +9,10 @@
 // Match Settings.glsl so the fallback path keeps the balanced mobile default.
 #define CLOUD_QUALITY 0.75
 #endif
+#ifndef CLOUD_LIGHTING_STEPS
+// Five is the source-model reference; four is the balanced mobile default.
+#define CLOUD_LIGHTING_STEPS 5
+#endif
 // Cloud layer bounds in world-space metres. Taller clear-weather layer
 // encourages the requested cumulus towers; rain uses a deeper overcast layer.
 #ifndef CLOUD_CLEAR_ALTITUDE
@@ -163,7 +167,7 @@ vec3 CloudLighting(vec3 marchingPos, vec2 cloudAltitude, float planetRadius, flo
 	float stepLength = 28.0;
 	float lightingDensity = 0.0;
 
-	for (int i = 0; i < 5; i++, stepLength *= 1.5){
+	for (int i = 0; i < CLOUD_LIGHTING_STEPS; i++, stepLength *= 1.5){
 		vec4 checkPos = SetCloudPos(marchingPos + worldShadowVector * stepLength * noise, cloudAltitude, planetRadius, cloudScale, windDirection);
 
 		lightingDensity += SampleDensity(checkPos, windDirection, i < 3).y * stepLength;
