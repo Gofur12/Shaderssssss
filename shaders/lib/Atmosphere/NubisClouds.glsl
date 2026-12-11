@@ -216,6 +216,11 @@ void NubisCumulus(inout vec3 color, vec3 worldDir, vec2 cloudAltitude, vec3 wind
 
 		float marchingSteps = 20.0 - saturate(sqrt(abs(worldDir.y)) * 1.4 - 0.4) * 8.0;
 		marchingSteps = max(floor(marchingSteps * CLOUD_QUALITY), 1.0);
+		// Add samples for long oblique/horizon segments to reduce density gaps.
+		// The hard cap keeps worst-case mobile cost bounded (32 density samples).
+		float segmentDistance = length(marchingEnd - marchingStart);
+		float distanceSteps = ceil(segmentDistance / 1500.0);
+		marchingSteps = min(max(marchingSteps, distanceSteps), 32.0);
 
 		float marchingStepSize = 1.0 / marchingSteps;
 
