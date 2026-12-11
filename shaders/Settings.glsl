@@ -35,9 +35,9 @@ const ivec2 skyCaptureRes = ivec2(255, 256);
 // Keep quality below 1.0 because the raymarch runs in the temporal half-resolution overlay.
 #define CLOUD_QUALITY 0.75
 #define CLOUD_CLEAR_ALTITUDE 1200.0
-#define CLOUD_CLEAR_THICKNESS 2200.0
+#define CLOUD_CLEAR_THICKNESS 2800.0 // Taller clear-weather cumulus volume.
 #define CLOUD_RAIN_ALTITUDE 900.0
-#define CLOUD_RAIN_THICKNESS 2400.0
+#define CLOUD_RAIN_THICKNESS 3000.0 // Deeper rain cloud volume with a stronger vertical profile.
 #define CLOUD_CLEAR_COVERY 0.28
 #define CLOUD_RAIN_COVERY 0.96
 #define CLOUD_CLEAR_DENSITY 1.0
