@@ -107,7 +107,7 @@ vec4 CalculateSpecularReflections(/*inout vec3 color, */in vec3 normal, in vec3 
 			// skyboxData.rgb += sunmoon * skyboxData.a * AtmosphereAbsorption(rayDirWorld, AtmosphereExtent);
 			reflection = skyboxData.rgb * skylight * NdotU;
 			#if defined WATER_SKY_DETAILS
-				reflection += SkyReflectionDetails(rayDirWorld) * skylight sqr(oneMinus(material.roughness));
+				reflection += SkyReflectionDetails(rayDirWorld) * skylight * sqr(oneMinus(material.roughness));
 			#endif
 		}
 	#endif
