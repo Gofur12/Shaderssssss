@@ -58,7 +58,7 @@ const ivec2 skyCaptureRes = ivec2(255, 256);
 #define PLANAR_CLOUD_ALTITUDE 5600.0
 #define PLANAR_CLOUD_RAIN_ALTITUDE 4700.0
 #define PLANAR_CLOUD_OPACITY 0.22
-#define CLOUD_SHADOW_STRENGTH 0.65
+#define CLOUD_SHADOW_STRENGTH 0.65 // Strength of volumetric cloud shadows on terrain. [0.0 0.25 0.5 0.65 0.75 1.0]
 #define CLOUD_FADE
 
 // Renderer awan horizon Yugure berada di shaders/program/Deferred1.glsl.
