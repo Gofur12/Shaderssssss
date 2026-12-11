@@ -214,6 +214,15 @@ void NubisCumulus(inout vec3 color, vec3 worldDir, vec2 cloudAltitude, vec3 wind
 		marchingStart = marchingStart * (1.0 - inCloud) + cameraPosition;
 		marchingEnd = mix(marchingEnd, iInner * worldDir, inCloud) + cameraPosition;
 
+        // Reject missed or behind-camera shell intersections before deriving
+        // the step length. This also handles rays that leave an in-cloud
+        // camera through the lower hemisphere instead of marching backwards.
+        float raySegmentLength = dot(marchingEnd - marchingStart, worldDir);
+        if (raySegmentLength <= 1e-3) {
+            cloudTransmittance = 1.0;
+            return;
+        }
+
 		float marchingSteps = 20.0 - saturate(sqrt(abs(worldDir.y)) * 1.4 - 0.4) * 8.0;
 		marchingSteps = max(floor(marchingSteps * CLOUD_QUALITY), 1.0);
 		// Add samples for long oblique/horizon segments to reduce density gaps.
