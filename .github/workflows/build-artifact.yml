@@ -40,6 +40,18 @@ jobs:
           grep -Fq 'NubisClouds.glsl' shaders/program/Deferred1.glsl
           grep -Fq 'CLOUD_LIGHTING_STEPS' shaders/Settings.glsl
           grep -Fq 'CLOUD_LIGHTING_STEPS' shaders/shaders.properties
+
+          # Ensure every selectable quality profile explicitly controls both
+          # volumetric raymarch quality and sunlight sampling cost.
+          for profile in POTATO LOW MEDIUM HIGH ULTRA CINEMATIC; do
+            grep -Eq "^profile\\.${profile}[[:space:]]*=" shaders/shaders.properties
+          done
+          grep -Eq 'CLOUD_QUALITY=0\\.35[[:space:]]+CLOUD_LIGHTING_STEPS=2' shaders/shaders.properties
+          grep -Eq 'CLOUD_QUALITY=0\\.50[[:space:]]+CLOUD_LIGHTING_STEPS=3' shaders/shaders.properties
+          grep -Eq 'CLOUD_QUALITY=0\\.65[[:space:]]+CLOUD_LIGHTING_STEPS=3' shaders/shaders.properties
+          grep -Eq 'CLOUD_QUALITY=0\\.75[[:space:]]+CLOUD_LIGHTING_STEPS=4' shaders/shaders.properties
+          grep -Eq 'CLOUD_QUALITY=0\\.85[[:space:]]+CLOUD_LIGHTING_STEPS=4' shaders/shaders.properties
+          grep -Eq 'CLOUD_QUALITY=1\\.0[[:space:]]+CLOUD_LIGHTING_STEPS=5' shaders/shaders.properties
           test -f shaders/texture/CloudNoise_128_128_128.bin
           test -f shaders/texture/CloudNoise2_32_32_32.bin
 
