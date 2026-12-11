@@ -6,7 +6,8 @@
 // Fallbacks mirror the supplied NUBIS settings. A pack-level Settings.glsl
 // can override any value before this include.
 #ifndef CLOUD_QUALITY
-#define CLOUD_QUALITY 1.0
+// Match Settings.glsl so the fallback path keeps the balanced mobile default.
+#define CLOUD_QUALITY 0.75
 #endif
 // Cloud layer bounds in world-space metres. Taller clear-weather layer
 // encourages the requested cumulus towers; rain uses a deeper overcast layer.
@@ -225,8 +226,9 @@ void NubisCumulus(inout vec3 color, vec3 worldDir, vec2 cloudAltitude, vec3 wind
 
 		float marchingSteps = 20.0 - saturate(sqrt(abs(worldDir.y)) * 1.4 - 0.4) * 8.0;
 		marchingSteps = max(floor(marchingSteps * CLOUD_QUALITY), 1.0);
-		// Add samples for long oblique/horizon segments to reduce density gaps.
-		// The hard cap keeps worst-case mobile cost bounded (32 density samples).
+		// Add main raymarch steps for long oblique/horizon segments to reduce density gaps.
+		// The hard cap is 32 primary density samples; each occupied step also
+		// evaluates the five-sample light march in CloudLighting().
 		float segmentDistance = length(marchingEnd - marchingStart);
 		float distanceSteps = ceil(segmentDistance / 1500.0);
 		marchingSteps = min(max(marchingSteps, distanceSteps), 32.0);
