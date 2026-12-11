@@ -60,6 +60,7 @@ const ivec2 skyCaptureRes = ivec2(255, 256);
 #define PLANAR_CLOUD_OPACITY 0.22
 #define PC_COVERAGE 0.50 // Coverage threshold from the supplied Planar Clouds model.
 #define PC_NOISE_SCALE 0.025 // World-space cloud shape scale.
+#define CLOUD_SPEED 1.0 // Shared wind speed for volumetric and secondary cloud layers. [0.0 0.25 0.5 0.75 1.0 1.5 2.0 3.0 4.0 5.0]
 #define CLOUD_SHADOW_STRENGTH 0.65 // Strength of volumetric cloud shadows on terrain. [0.0 0.25 0.5 0.65 0.75 1.0]
 #define CLOUD_FADE
 
