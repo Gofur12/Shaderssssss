@@ -57,7 +57,9 @@ const ivec2 skyCaptureRes = ivec2(255, 256);
 #define PLANAR_CLOUDS // Secondary high-altitude cloud sheet; NUBIS remains the primary volumetric layer.
 #define PLANAR_CLOUD_ALTITUDE 5600.0
 #define PLANAR_CLOUD_RAIN_ALTITUDE 4700.0
-#define PLANAR_CLOUD_OPACITY 0.22\n#define PC_COVERAGE 0.50 // Coverage threshold from the supplied Planar Clouds model.\n#define PC_NOISE_SCALE 0.025 // World-space cloud shape scale.
+#define PLANAR_CLOUD_OPACITY 0.22
+#define PC_COVERAGE 0.50 // Coverage threshold from the supplied Planar Clouds model.
+#define PC_NOISE_SCALE 0.025 // World-space cloud shape scale.
 #define CLOUD_SHADOW_STRENGTH 0.65 // Strength of volumetric cloud shadows on terrain. [0.0 0.25 0.5 0.65 0.75 1.0]
 #define CLOUD_FADE
 
