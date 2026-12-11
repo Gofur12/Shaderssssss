@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "uniforms": [
+    "gbufferModelView"
+  ],
+  "samplers": {},
+  "opaqueDrawBuffers": [
+    6,
+    7,
+    3
+  ],
+  "translucentDrawBuffers": [
+    6
+  ],
+  "blending": {
+    "-1": "SRC_ALPHA ONE_MINUS_SRC_ALPHA ZERO ONE"
+  }
+}
