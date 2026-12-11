@@ -68,6 +68,9 @@ vec3 ScreenToViewSpaceRaw(in vec3 screenPos) {
 #include "/lib/Head/Noise.inc"
 
 #include "/lib/Atmosphere/Atmosphere.glsl"
+#ifdef IS_IRIS
+	#include "/lib/Atmosphere/NubisClouds.glsl"
+#endif
 #ifdef TWILIGHT_SKY
 	#include "/lib/Atmosphere/TwilightSky.glsl"
 #endif
@@ -139,6 +142,26 @@ vec2 overlayDither = vec2(0.5);
 
 vec4 RenderOverlay(in vec3 worldDir) {
 	vec4 outData = vec4(0.0, 0.0, 0.0, 1.0);
+
+	#ifdef IS_IRIS
+		// NUBIS is rendered in the existing temporal sky-overlay pass. Keep its
+		// noise samplers isolated from Yugure's atmosphere LUT (colortex4) and
+		// material/albedo buffers. A zero background lets this pass output only
+		// cloud radiance; alpha carries cloud transmittance to Deferred5.
+		vec2 cloudAltitude = mix(
+			vec2(CLOUD_CLEAR_ALTITUDE, CLOUD_CLEAR_ALTITUDE + CLOUD_CLEAR_THICKNESS),
+			vec2(CLOUD_RAIN_ALTITUDE, CLOUD_RAIN_ALTITUDE + CLOUD_RAIN_THICKNESS),
+			wetness
+		);
+		float cloudTransmittance = 1.0;
+		float cloudWind = frameTimeCounter * 0.0005;
+		vec3 cloudWindDirection = vec3(-cloudWind, 0.0, cloudWind * 0.2);
+		vec3 cloudRadiance = vec3(0.0);
+		NubisCumulus(cloudRadiance, worldDir, cloudAltitude, cloudWindDirection,
+			vec3(0.0), overlayDither, cloudTransmittance);
+		outData.rgb += cloudRadiance;
+		outData.a *= cloudTransmittance;
+	#endif
 
 	#ifdef AURORA
 		if (auroraAmount > 1e-2) outData.rgb += NightAurora(worldDir);
