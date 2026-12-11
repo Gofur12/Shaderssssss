@@ -310,6 +310,10 @@ void NubisCumulus(inout vec3 color, vec3 worldDir, vec2 cloudAltitude, vec3 wind
 
 
 float CloudShadowTex(vec2 coord, vec2 cloudAltitude, vec3 windDirection){
+    // A nearly horizontal sun ray would make the altitude projection unstable.
+    // The deferred caller already skips it; keep the helper safe for other callers.
+    if (worldShadowVector.y <= 0.08) return 1.0;
+
 	coord = coord * CLOUD_SHADOW_RANGE - (CLOUD_SHADOW_RANGE * 0.5);
 	vec4 checkPos = vec4(coord.x + cameraPosition.x, 0.0, coord.y + cameraPosition.z, 0.0);
 	float thickness = cloudAltitude.y - cloudAltitude.x;
