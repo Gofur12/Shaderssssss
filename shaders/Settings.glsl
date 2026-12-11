@@ -34,6 +34,7 @@ const ivec2 skyCaptureRes = ivec2(255, 256);
 // High vertical depth preserves the towering cumulus silhouette from the reference.
 // Keep quality below 1.0 because the raymarch runs in the temporal half-resolution overlay.
 #define CLOUD_QUALITY 0.75 // Volumetric cloud raymarch quality; lower values improve mobile performance. [0.25 0.35 0.5 0.65 0.75 0.85 1.0]
+#define CLOUD_LIGHTING_STEPS 4 // Sunlight samples per cloud sample; fewer steps improve mobile performance. [2 3 4 5]
 #define CLOUD_CLEAR_ALTITUDE 1200.0
 #define CLOUD_CLEAR_THICKNESS 2800.0 // Taller clear-weather cumulus volume.
 #define CLOUD_RAIN_ALTITUDE 900.0
