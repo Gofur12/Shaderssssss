@@ -270,10 +270,14 @@ void NubisCumulus(inout vec3 color, vec3 worldDir, vec2 cloudAltitude, vec3 wind
 
 	//Aerial Perspective
 		#ifdef CLOUD_FADE
-			rayHitPos /= sumTransmit;
-			rayHitPos -= cameraPosition;
-
-			float fade = saturate(exp2(-length(rayHitPos) * 8e-5));
+			// Empty rays have no weighted cloud hit position. Keep their fade
+			// neutral instead of dividing by zero and producing undefined values.
+			float fade = 1.0;
+			if (sumTransmit > 1e-6) {
+				rayHitPos /= sumTransmit;
+				rayHitPos -= cameraPosition;
+				fade = saturate(exp2(-length(rayHitPos) * 8e-5));
+			}
 			float cloudTransmittanceFaded = mix(1.0, cloudTransmittance, fade);
 			cloudAccum *= fade;
 
