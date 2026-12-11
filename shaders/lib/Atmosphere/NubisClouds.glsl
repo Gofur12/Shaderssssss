@@ -1,7 +1,7 @@
-// Yugure adapter copy of the user-provided NUBIS implementation.
-// The original source under "clouds model/" is intentionally left untouched.
-// Isolated compatibility layer. It is not included by a render pass until the
-// atmosphere coordinate model and MobileGlues texture path are validated.
+// Yugure compatibility adapter for the supplied NUBIS volumetric cloud model.
+// Included by Deferred1 on the Iris path; custom 3D noise samplers are kept
+// separate from Yugure's atmosphere LUT and material buffers.
+// The atmosphere aerial-perspective bridge remains intentionally conservative.
 #ifdef IS_IRIS
 // Fallbacks mirror the supplied NUBIS settings. A pack-level Settings.glsl
 // can override any value before this include.
@@ -215,7 +215,7 @@ void NubisCumulus(inout vec3 color, vec3 worldDir, vec2 cloudAltitude, vec3 wind
 		marchingEnd = mix(marchingEnd, iInner * worldDir, inCloud) + cameraPosition;
 
 		float marchingSteps = 20.0 - saturate(sqrt(abs(worldDir.y)) * 1.4 - 0.4) * 8.0;
-		marchingSteps = floor(marchingSteps * CLOUD_QUALITY);
+		marchingSteps = max(floor(marchingSteps * CLOUD_QUALITY), 1.0);
 
 		float marchingStepSize = 1.0 / marchingSteps;
 
