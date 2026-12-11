@@ -73,7 +73,7 @@ vec3 ScreenToViewSpaceRaw(in vec3 screenPos) {
 
 #ifdef PLANAR_CLOUDS
 float PlanarCloudNoise(vec2 p) {
-	float n = textureLod(noisetex, fract(p), 0.0).r;
+	float n = textureLod(noisetex, fract(p), 0.0).w;
 	p = p * 2.03 + vec2(0.17, 0.31);
 	n += textureLod(noisetex, fract(p), 0.0).r * 0.5;
 	p = p * 2.01 + vec2(0.23, 0.11);
