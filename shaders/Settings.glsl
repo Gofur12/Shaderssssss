@@ -56,7 +56,9 @@ const ivec2 skyCaptureRes = ivec2(255, 256);
 #define CLOUD_COVERAGE_NOISE_OFFSET 0.68
 #define PLANAR_CLOUDS // Secondary high-altitude cloud sheet; NUBIS remains the primary volumetric layer.
 #define PLANAR_CLOUD_ALTITUDE 5600.0
+#define PLANAR_CLOUD_RAIN_ALTITUDE 4700.0
 #define PLANAR_CLOUD_OPACITY 0.22
+#define CLOUD_SHADOW_STRENGTH 0.65
 #define CLOUD_FADE
 
 // Renderer awan horizon Yugure berada di shaders/program/Deferred1.glsl.
