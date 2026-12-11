@@ -62,6 +62,7 @@ const ivec2 skyCaptureRes = ivec2(255, 256);
 #define PC_NOISE_SCALE 0.025 // World-space cloud shape scale.
 #define CLOUD_SPEED 1.0 // Shared wind speed for volumetric and secondary cloud layers. [0.0 0.25 0.5 0.75 1.0 1.5 2.0 3.0 4.0 5.0]
 #define CLOUD_SHADOW_STRENGTH 0.65 // Strength of volumetric cloud shadows on terrain. [0.0 0.25 0.5 0.65 0.75 1.0]
+#define CLOUD_SHADOW_RANGE 4096.0 // World-space radius of the cloud-shadow sampling area. [1024.0 2048.0 3072.0 4096.0 5120.0 6144.0 8192.0]
 #define CLOUD_FADE
 
 // Renderer awan horizon Yugure berada di shaders/program/Deferred1.glsl.
