@@ -3,6 +3,65 @@
 // Isolated compatibility layer. It is not included by a render pass until the
 // atmosphere coordinate model and MobileGlues texture path are validated.
 #ifdef IS_IRIS
+// Fallbacks mirror the supplied NUBIS settings. A pack-level Settings.glsl
+// can override any value before this include.
+#ifndef CLOUD_QUALITY
+#define CLOUD_QUALITY 1.0
+#endif
+#ifndef CLOUD_CLEAR_COVERY
+#define CLOUD_CLEAR_COVERY 0.28
+#endif
+#ifndef CLOUD_RAIN_COVERY
+#define CLOUD_RAIN_COVERY 0.96
+#endif
+#ifndef CLOUD_CLEAR_DENSITY
+#define CLOUD_CLEAR_DENSITY 1.0
+#endif
+#ifndef CLOUD_RAIN_DENSITY
+#define CLOUD_RAIN_DENSITY 1.0
+#endif
+#ifndef CLOUD_CLEAR_SUNLIGHTING
+#define CLOUD_CLEAR_SUNLIGHTING 1.0
+#endif
+#ifndef CLOUD_RAIN_SUNLIGHTING
+#define CLOUD_RAIN_SUNLIGHTING 0.4
+#endif
+#ifndef CLOUD_CLEAR_SKYLIGHTING
+#define CLOUD_CLEAR_SKYLIGHTING 1.0
+#endif
+#ifndef CLOUD_RAIN_SKYLIGHTING
+#define CLOUD_RAIN_SKYLIGHTING 0.8
+#endif
+#ifndef CLOUD_CLEAR_SCALE
+#define CLOUD_CLEAR_SCALE 1.0
+#endif
+#ifndef CLOUD_RAIN_SCALE
+#define CLOUD_RAIN_SCALE 1.0
+#endif
+#ifndef CLOUD_BASE_NOISE_SCALE
+#define CLOUD_BASE_NOISE_SCALE 0.0007
+#endif
+#ifndef CLOUD_DETAILED_NOISE_SCALE
+#define CLOUD_DETAILED_NOISE_SCALE 0.007
+#endif
+#ifndef CLOUD_DETAILED_NOISE_STRENGTH
+#define CLOUD_DETAILED_NOISE_STRENGTH 1.0
+#endif
+#ifndef CLOUD_BOTTOM_BRIGHTNESS
+#define CLOUD_BOTTOM_BRIGHTNESS 0.15
+#endif
+#ifndef CLOUD_OUTSCATTER_FACTOR
+#define CLOUD_OUTSCATTER_FACTOR 1.3
+#endif
+#ifndef CLOUD_COVERAGE_NOISE_OFFSET
+#define CLOUD_COVERAGE_NOISE_OFFSET 0.68
+#endif
+#ifndef CLOUD_SHADOW_RANGE
+#define CLOUD_SHADOW_RANGE 4096.0
+#endif
+#ifndef CLOUD_FADE
+#define CLOUD_FADE
+#endif
 #define NUBIS_PLANET_RADIUS_KM (atmosphere_bottom_radius * 0.001)
 #define atmosphereModel_bottom_radius NUBIS_PLANET_RADIUS_KM
 #define worldShadowVector worldLightVector
@@ -44,9 +103,9 @@ vec2 SampleDensity(vec4 cloudPos, vec3 windDirection, bool sampleDetail){
 		float coverageNoise = textureLod(cloudBaseNoise, cloudPos.xyz * vec3(8.5e-5, -1e-5, 8.5e-5) + windDirection + CLOUD_COVERAGE_NOISE_OFFSET, 0.0).x;
 
 		float coverage = mix(CLOUD_CLEAR_COVERY, CLOUD_RAIN_COVERY, wetness);
-		coverage = remapSaturate(1.0 - coverageNoise, coverage * 0.2, coverage);
+		coverage = NubisRemapSaturate(1.0 - coverageNoise, coverage * 0.2, coverage);
 
-		baseDensity = remapSaturate(baseDensity, coverage, 1.0); 
+		baseDensity = NubisRemapSaturate(baseDensity, coverage, 1.0); 
 
 	//Density Control
 		baseDensity *= curve(saturate(cloudPos.w * 1.8 - 0.8)) * 2.0 + 1.0;
@@ -67,7 +126,7 @@ vec2 SampleDensity(vec4 cloudPos, vec3 windDirection, bool sampleDetail){
 			detailedDensity = 1.0 - detailedNoise.x * 0.625 - detailedNoise.y * 0.25 - detailedNoise.z * 0.125;
 			detailedDensity *= (0.21 - wetness * 0.11) * CLOUD_DETAILED_NOISE_STRENGTH;
 
-			detailedDensity = remapSaturate(baseDensity, detailedDensity, 1.0);
+			detailedDensity = NubisRemapSaturate(baseDensity, detailedDensity, 1.0);
 	}else{
 		detailedDensity = baseDensity;
 	}
@@ -79,7 +138,7 @@ vec2 SampleDensity(vec4 cloudPos, vec3 windDirection, bool sampleDetail){
 vec4 SetCloudPos(vec3 marchingPos, vec2 cloudAltitude, float planetRadius, float cloudScale, vec3 windDirection){
 	vec4 cloudPos = vec4(marchingPos, 0.0);
 	cloudPos.y = length(cloudPos.xyz + vec3(0.0, planetRadius, 0.0)) - planetRadius;
-	cloudPos.w = remapSaturate(cloudPos.y, cloudAltitude.x, cloudAltitude.y);
+	cloudPos.w = NubisRemapSaturate(cloudPos.y, cloudAltitude.x, cloudAltitude.y);
 	cloudPos.xyz = cloudPos.xyz * cloudScale + vec3(30.0 * cloudPos.w, 0.0, -12.0 * cloudPos.w);
 	return cloudPos;
 }
