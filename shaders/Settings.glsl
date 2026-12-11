@@ -27,10 +27,10 @@ const ivec2 skyCaptureRes = ivec2(255, 256);
 
 #define minTransmittance 0.05
 
-// Overlay langit (deferred1 -> deferred2 -> deferred5) berisi awan NUBIS (Aether) dan aurora.
+// Overlay langit (deferred1 -> deferred2 -> deferred5) berisi awan horizon prosedural Yugure dan aurora.
 #define SKY_OVERLAY
 
-// Awan volumetrik NUBIS (dipindah dari IterationT by Aether 3.2.0). Dirender di slot overlay langit (Deferred1).
+// Renderer awan horizon Yugure berada di shaders/program/Deferred1.glsl.
 
 
 
