@@ -70,6 +70,45 @@ vec3 ScreenToViewSpaceRaw(in vec3 screenPos) {
 #include "/lib/Atmosphere/Atmosphere.glsl"
 #ifdef IS_IRIS
 	#include "/lib/Atmosphere/NubisClouds.glsl"
+
+#ifdef PLANAR_CLOUDS
+float PlanarCloudNoise(vec2 p) {
+	float n = textureLod(noisetex, fract(p), 0.0).r;
+	p = p * 2.03 + vec2(0.17, 0.31);
+	n += textureLod(noisetex, fract(p), 0.0).r * 0.5;
+	p = p * 2.01 + vec2(0.23, 0.11);
+	n += textureLod(noisetex, fract(p), 0.0).r * 0.25;
+	return n * (1.0 / 1.75);
+}
+
+// Secondary high-altitude sheet, deliberately kept separate from NUBIS.
+// It adds broken cirrus-like structure without replacing volumetric cumulus.
+void PlanarCloudLayer(inout vec4 overlay, vec3 worldDir) {
+	if (worldDir.y <= 0.015) return;
+	float altitude = mix(5600.0, 4700.0, wetness);
+	float rayDistance = (altitude - cameraPosition.y) / worldDir.y;
+	if (rayDistance <= 0.0 || rayDistance > 180000.0) return;
+
+	vec3 cloudWorldPos = cameraPosition + worldDir * rayDistance;
+	float wind = frameTimeCounter * 0.000012;
+	vec2 uv = (cloudWorldPos.xz + vec2(-wind, wind * 0.22)) * 0.000075;
+	float broad = PlanarCloudNoise(uv);
+	float detail = PlanarCloudNoise(uv * 2.7 + vec2(0.13, 0.37));
+	float shape = broad * 0.78 + detail * 0.22;
+	float coverage = mix(0.72, 0.48, wetness);
+	float cloudAlpha = smoothstep(coverage, coverage + 0.16, shape);
+	cloudAlpha *= smoothstep(0.015, 0.12, worldDir.y) * 0.22;
+	if (cloudAlpha <= 1e-4) return;
+
+	vec3 illumination = sunIlluminance * 0.72 + moonIlluminance * 0.48 + skyIlluminance * 0.18;
+	vec3 cloudColor = mix(vec3(0.34, 0.37, 0.48), vec3(0.88, 0.84, 0.96),
+		saturate(max(max(illumination.r, illumination.g), illumination.b)));
+	overlay.rgb = mix(overlay.rgb, cloudColor * max(illumination, vec3(0.12)), cloudAlpha);
+	overlay.a *= 1.0 - cloudAlpha;
+}
+#endif
+
+
 #endif
 #ifdef TWILIGHT_SKY
 	#include "/lib/Atmosphere/TwilightSky.glsl"
@@ -161,6 +200,10 @@ vec4 RenderOverlay(in vec3 worldDir) {
 			vec3(0.0), overlayDither, cloudTransmittance);
 		outData.rgb += cloudRadiance;
 		outData.a *= cloudTransmittance;
+	#endif
+
+	#ifdef PLANAR_CLOUDS
+		PlanarCloudLayer(outData, worldDir);
 	#endif
 
 	#ifdef AURORA
