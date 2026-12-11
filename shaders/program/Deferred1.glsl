@@ -1,7 +1,7 @@
 
 #define PRECOMPUTED_ATMOSPHERIC_SCATTERING
 
-out vec4 overlayData; // RGB = cahaya tambahan, A = transmitansi. Awan horizon prosedural Yugure.
+out vec4 overlayData; // RGB = cahaya tambahan, A = transmitansi.
 
 /* DRAWBUFFERS:2 */
 
@@ -75,7 +75,6 @@ vec3 ScreenToViewSpaceRaw(in vec3 screenPos) {
 #ifdef AURORA
 	#include "/lib/Atmosphere/Aurora.glsl"
 #endif
-#include "/lib/Atmosphere/YugureClouds.glsl"
 
 #if defined DISTANT_HORIZONS
 	float depthMax4x4DH(in vec2 coord) {
@@ -134,20 +133,14 @@ const int overlayRenderFactor = TEMPORAL_UPSCALING * TEMPORAL_UPSCALING;
 vec2 overlayDither = vec2(0.5);
 
 vec4 RenderOverlay(in vec3 worldDir) {
-    vec4 outData = vec4(0.0, 0.0, 0.0, 1.0);
+	vec4 outData = vec4(0.0, 0.0, 0.0, 1.0);
 
-    #ifdef AURORA
-        if (auroraAmount > 1e-2) outData.rgb += NightAurora(worldDir);
-    #endif
+	#ifdef AURORA
+		if (auroraAmount > 1e-2) outData.rgb += NightAurora(worldDir);
+	#endif
 
-    // Awan horizon saja. Tidak ada jalur cloud reflection terpisah.
-    vec4 clouds = RenderYugureHorizonClouds(worldDir);
-    outData.rgb = outData.rgb * (1.0 - clouds.a) + clouds.rgb;
-    outData.a = 1.0 - clouds.a;
-
-    return clamp16F(outData);
+	return clamp16F(outData);
 }
-
 //----// MAIN //----------------------------------------------------------------------------------//
 void main() {
 	ivec2 texel = ivec2(gl_FragCoord.xy);
