@@ -22,7 +22,7 @@ float YugureFbm(vec2 p) {
     float v = 0.0;
     float a = 0.5;
     mat2 rot = mat2(1.62, 1.18, -1.18, 1.62);
-    for (int i = 0; i < 5; ++i) {
+    for (int i = 0; i < 4; ++i) {
         v += YugureNoise(p) * a;
         p = rot * p;
         a *= 0.5;
