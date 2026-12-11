@@ -90,9 +90,9 @@ float PlanarBicubicNoise(vec2 coord) {
 	c *= 1.0 / 64.0;
 	vec2 m = sumW.xz / (sumW.xz + sumW.yw);
 	return mix(
-		mix(mix(textureLod(noisetex, c.yw, 0.0).w, textureLod(noisetex, c.xw, 0.0).w, m.x),
-		     mix(textureLod(noisetex, c.yz, 0.0).w, textureLod(noisetex, c.xz, 0.0).w, m.x), m.y),
-		0.0, 0.0);
+		mix(textureLod(noisetex, c.yw, 0.0).w, textureLod(noisetex, c.xw, 0.0).w, m.x),
+		mix(textureLod(noisetex, c.yz, 0.0).w, textureLod(noisetex, c.xz, 0.0).w, m.x),
+		m.y);
 }
 
 float PlanarBilinearNoise(vec2 p) {
@@ -113,7 +113,7 @@ float PlanarDensity(vec2 p, vec2 wind) {
 	float distortion = PlanarDistortion(p, wind);
 	p += distortion * 50.0;
 	const float octaveScale = 2.8;
-	const mat2 rotateOctave = mat2(-2.064633, 1.891373, -1.891373, -2.064633);
+	const mat2 rotateOctave = mat2(-2.064633, -1.891373, 1.891373, -2.064633);
 	float density = PlanarBicubicNoise(p - wind);
 	mat2 rotation = rotateOctave;
 	float weights = 1.0;
