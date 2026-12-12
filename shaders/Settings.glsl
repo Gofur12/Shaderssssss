@@ -27,7 +27,7 @@ const ivec2 skyCaptureRes = ivec2(255, 256);
 
 #define minTransmittance 0.05
 
-// Overlay langit (deferred1 -> deferred2 -> deferred5) berisi awan horizon prosedural Yugure dan aurora.
+// Overlay langit (deferred1 -> deferred2 -> deferred5) berisi aurora.
 #define SKY_OVERLAY
 
 
@@ -80,7 +80,7 @@ const ivec2 skyCaptureRes = ivec2(255, 256);
 
 #define TWILIGHT_SKY
 #define TWILIGHT_STRENGTH 1.0 // [0.25 0.5 0.75 1.0 1.25 1.5]
-#define SUNRISE_LOOK // NEBULA REALISM: tampilan sunrise ala Your Name (langit fajar emas-peach-lilac-kobalt, halo matahari, awan bertepi emas).
+#define SUNRISE_LOOK // NEBULA REALISM: tampilan sunrise ala Your Name (langit fajar emas-peach-lilac-kobalt dan halo matahari).
 #define SUNRISE_INTENSITY 1.0 // Kekuatan sunrise. 0 = tampilan senja bawaan. [0.0 0.25 0.5 0.75 1.0 1.25 1.5 2.0]
 #define SUNSET_INTENSITY 1.0 // Kekuatan warna sunset / golden hour sore. [0.0 0.25 0.5 0.75 1.0 1.25 1.5 2.0]
 //#define SUN_STARBURST
