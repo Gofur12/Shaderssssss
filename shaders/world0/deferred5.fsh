@@ -27,13 +27,6 @@ uniform sampler2D shadowcolor1;
 #include "/lib/Head/Uniforms.inc"
 
 #include "/lib/Atmosphere/Atmosphere.glsl"
-#ifdef IS_IRIS
-	uniform sampler3D cloudBaseNoise;
-	uniform sampler3D cloudDetailNoise;
-	#define sunIlluminance directIlluminance
-	#include "/lib/Atmosphere/NubisClouds.glsl"
-	#undef sunIlluminance
-#endif
 #ifdef METEOR
 	#include "/lib/Atmosphere/Meteor.glsl"
 #endif
@@ -259,22 +252,6 @@ void main() {
 			if (distanceFade < 1.0) shadow = PercentageCloserFilter(shadowProjPos, dither, penumbraScale);
 			shadow = mix(shadow, vec3(1.0), distanceFade);
 
-			#ifdef IS_IRIS
-				// Reuse NUBIS base-volume density for world-space cloud shadows.
-				// Convert absolute worldPos back to camera-relative coordinates; CloudShadowTex restores cameraPosition.
-				if (worldLightVector.y > 0.08) {
-					vec2 cloudAltitude = mix(
-						vec2(CLOUD_CLEAR_ALTITUDE, CLOUD_CLEAR_ALTITUDE + CLOUD_CLEAR_THICKNESS),
-						vec2(CLOUD_RAIN_ALTITUDE, CLOUD_RAIN_ALTITUDE + CLOUD_RAIN_THICKNESS),
-						wetness
-					);
-					float cloudWind = frameTimeCounter * 0.0005 * CLOUD_SPEED;
-					vec3 cloudWindDirection = vec3(-cloudWind, 0.0, cloudWind * 0.2);
-					vec2 cloudShadowCoord = (worldPos.xz - cameraPosition.xz) / CLOUD_SHADOW_RANGE + 0.5;
-					float cloudShadow = CloudShadowTex(cloudShadowCoord, cloudAltitude, cloudWindDirection);
-					shadow *= mix(1.0, cloudShadow, CLOUD_SHADOW_STRENGTH);
-				}
-			#endif
 
 			#ifdef WATER_CAUSTICS
 				// Cahaya matahari yang menembus air melemah menurut kedalaman (merah hilang lebih dulu),
