@@ -17,11 +17,6 @@ flat in vec3 skyIlluminance;
 
 uniform sampler2D noisetex;
 
-#ifdef IS_IRIS
-	uniform sampler3D cloudBaseNoise;
-	uniform sampler3D cloudDetailNoise;
-#endif
-
 uniform sampler3D colortex4;
 uniform sampler2D colortex5;
 
@@ -68,96 +63,6 @@ vec3 ScreenToViewSpaceRaw(in vec3 screenPos) {
 #include "/lib/Head/Noise.inc"
 
 #include "/lib/Atmosphere/Atmosphere.glsl"
-#ifdef IS_IRIS
-	#include "/lib/Atmosphere/NubisClouds.glsl"
-
-#ifdef PLANAR_CLOUDS
-// Density field adapted from the supplied PlanarClouds model.
-// Bicubic sampling keeps the large cloud masses soft while preserving broken edges.
-float PlanarBicubicNoise(vec2 coord) {
-	coord = coord * (1.2e-4 * 64.0) - 0.5;
-	vec2 p = floor(coord);
-	vec2 f = coord - p;
-	vec2 ff = f * f;
-	vec4 w0;
-	vec4 w1;
-	w0.xz = 1.0 - f; w0.xz *= w0.xz * w0.xz;
-	w1.yw = ff * f;
-	w1.xz = 3.0 * w1.yw + 4.0 - 6.0 * ff;
-	w0.yw = 6.0 - w1.xz - w1.yw - w0.xz;
-	vec4 sumW = w0 + w1;
-	vec4 c = p.xxyy + vec2(-0.5, 1.5).xyxy + w1 / sumW;
-	c *= 1.0 / 64.0;
-	vec2 m = sumW.xz / (sumW.xz + sumW.yw);
-	return mix(
-		mix(textureLod(noisetex, c.yw, 0.0).w, textureLod(noisetex, c.xw, 0.0).w, m.x),
-		mix(textureLod(noisetex, c.yz, 0.0).w, textureLod(noisetex, c.xz, 0.0).w, m.x),
-		m.y);
-}
-
-float PlanarBilinearNoise(vec2 p) {
-	return textureLod(noisetex, fract(p * 1.2e-4), 0.0).w;
-}
-
-float PlanarDistortion(vec2 p, vec2 wind) {
-	float density = PlanarBilinearNoise(p - wind);
-	float scale = 4.0;
-	for (int i = 0; i < 3; ++i, scale *= 3.0) {
-		density += PlanarBilinearNoise(scale * (p - wind * sqrt(scale))) * pow(scale, -1.3);
-	}
-	return density;
-}
-
-float PlanarDensity(vec2 p, vec2 wind) {
-	p *= PC_NOISE_SCALE;
-	float distortion = PlanarDistortion(p, wind);
-	p += distortion * 50.0;
-	const float octaveScale = 2.8;
-	const mat2 rotateOctave = mat2(-2.064633, -1.891373, 1.891373, -2.064633);
-	float density = PlanarBicubicNoise(p - wind);
-	mat2 rotation = rotateOctave;
-	float weights = 1.0;
-	for (int i = 1; i <= 6; ++i) {
-		float scale = sqrt(float(i));
-		vec2 samplePos = rotation * (p - wind * scale);
-		samplePos *= vec2(1.0 - 0.35 * scale, 1.0 + 0.05 * scale);
-		float weight = pow(octaveScale, -0.85 * float(i));
-		density += PlanarBicubicNoise(samplePos) * weight;
-		weights += weight;
-		rotation *= rotateOctave;
-	}
-	density /= weights;
-	density = clamp(density + PC_COVERAGE - 1.0, 0.0, 1.0);
-	density *= exp(-distortion);
-	return density * density;
-}
-
-// Secondary high-altitude cloud sheet. NUBIS remains the main towering cumulus.
-void PlanarCloudLayer(inout vec4 overlay, vec3 worldDir) {
-	if (worldDir.y <= 0.015) return;
-	float altitude = mix(PLANAR_CLOUD_ALTITUDE, PLANAR_CLOUD_RAIN_ALTITUDE, wetness);
-	float rayDistance = (altitude - cameraPosition.y) / worldDir.y;
-	if (rayDistance <= 0.0 || rayDistance > 180000.0) return;
-
-	vec3 cloudWorldPos = cameraPosition + worldDir * rayDistance;
-	float windAmount = 2.5 * frameTimeCounter * CLOUD_SPEED * 0.0001;
-	vec2 windDirection = vec2(-windAmount, windAmount * 0.2);
-	float density = PlanarDensity(cloudWorldPos.xz, windDirection);
-	float cloudAlpha = clamp(density * PLANAR_CLOUD_OPACITY * 2.5, 0.0, 0.72);
-	cloudAlpha *= smoothstep(0.015, 0.12, worldDir.y);
-	if (cloudAlpha <= 1e-4) return;
-
-	vec3 illumination = sunIlluminance * 0.72 + moonIlluminance * 0.48 + skyIlluminance * 0.18;
-	vec3 cloudColor = mix(vec3(0.34, 0.37, 0.48), vec3(0.88, 0.84, 0.96),
-		clamp(max(max(illumination.r, illumination.g), illumination.b), 0.0, 1.0));
-	// Composite as cloud radiance + transmittance, matching the overlay buffer contract.
-	overlay.rgb = overlay.rgb * (1.0 - cloudAlpha) + cloudColor * max(illumination, vec3(0.12)) * cloudAlpha;
-	overlay.a *= 1.0 - cloudAlpha;
-}
-#endif
-
-
-#endif
 #ifdef TWILIGHT_SKY
 	#include "/lib/Atmosphere/TwilightSky.glsl"
 #endif
@@ -230,29 +135,6 @@ vec2 overlayDither = vec2(0.5);
 vec4 RenderOverlay(in vec3 worldDir) {
 	vec4 outData = vec4(0.0, 0.0, 0.0, 1.0);
 
-	#ifdef IS_IRIS
-		// NUBIS is rendered in the existing temporal sky-overlay pass. Keep its
-		// noise samplers isolated from Yugure's atmosphere LUT (colortex4) and
-		// material/albedo buffers. A zero background lets this pass output only
-		// cloud radiance; alpha carries cloud transmittance to Deferred5.
-		vec2 cloudAltitude = mix(
-			vec2(CLOUD_CLEAR_ALTITUDE, CLOUD_CLEAR_ALTITUDE + CLOUD_CLEAR_THICKNESS),
-			vec2(CLOUD_RAIN_ALTITUDE, CLOUD_RAIN_ALTITUDE + CLOUD_RAIN_THICKNESS),
-			wetness
-		);
-		float cloudTransmittance = 1.0;
-		float cloudWind = frameTimeCounter * 0.0005 * CLOUD_SPEED;
-		vec3 cloudWindDirection = vec3(-cloudWind, 0.0, cloudWind * 0.2);
-		vec3 cloudRadiance = vec3(0.0);
-		NubisCumulus(cloudRadiance, worldDir, cloudAltitude, cloudWindDirection,
-			vec3(0.0), overlayDither, cloudTransmittance);
-		outData.rgb += cloudRadiance;
-		outData.a *= cloudTransmittance;
-	#endif
-
-	#ifdef PLANAR_CLOUDS
-		PlanarCloudLayer(outData, worldDir);
-	#endif
 
 	#ifdef AURORA
 		if (auroraAmount > 1e-2) outData.rgb += NightAurora(worldDir);
